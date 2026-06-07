@@ -63,14 +63,22 @@ export default function DashboardPage() {
       minute: '2-digit',
     });
 
+  const firstName = user?.name.split(' ')[0] ?? 'there';
+
   return (
     <div className="dashboard">
       <header className="dashboard-header">
         <div className="header-left">
-          <span className="logo">Ajaia Docs</span>
+          <span className="logo">
+            <span className="logo-icon logo-icon-sm">A</span>
+            Ajaia Docs
+          </span>
         </div>
         <div className="header-right">
-          <span className="user-name">{user?.name}</span>
+          <div className="user-pill">
+            <span className="avatar avatar-sm">{user?.name[0]}</span>
+            <span className="user-name">{user?.name}</span>
+          </div>
           <button className="btn btn-ghost" onClick={logout}>
             Sign out
           </button>
@@ -78,11 +86,36 @@ export default function DashboardPage() {
       </header>
 
       <main className="dashboard-main">
+        <section className="welcome-banner">
+          <div className="welcome-text">
+            <h1>Good to see you, {firstName}</h1>
+            <p>Pick up where you left off or start something new.</p>
+          </div>
+          <div className="welcome-stats">
+            <div className="stat-card">
+              <span className="stat-value">{owned.length}</span>
+              <span className="stat-label">Owned</span>
+            </div>
+            <div className="stat-card stat-card-shared">
+              <span className="stat-value">{shared.length}</span>
+              <span className="stat-label">Shared</span>
+            </div>
+          </div>
+        </section>
+
         <div className="dashboard-toolbar">
-          <h1>My Documents</h1>
           <div className="toolbar-actions">
-            <button className="btn btn-secondary" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
-              {uploading ? 'Uploading…' : '↑ Import file'}
+            <button className="btn btn-primary" onClick={handleCreate}>
+              <span className="btn-icon">+</span>
+              New Document
+            </button>
+            <button
+              className="btn btn-secondary"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+            >
+              <span className="btn-icon">↑</span>
+              {uploading ? 'Uploading…' : 'Import file'}
             </button>
             <input
               ref={fileInputRef}
@@ -91,27 +124,26 @@ export default function DashboardPage() {
               onChange={handleUpload}
               hidden
             />
-            <button className="btn btn-primary" onClick={handleCreate}>
-              + New Document
-            </button>
           </div>
+          <p className="upload-hint">
+            Supports <code>.txt</code> and <code>.md</code> · max 2 MB
+          </p>
         </div>
-
-        <p className="upload-hint">
-          Supported import formats: <code>.txt</code>, <code>.md</code> (max 2 MB)
-        </p>
 
         {error && <div className="error-banner">{error}</div>}
 
         {loading ? (
-          <div className="loading-state">Loading documents…</div>
+          <div className="loading-state">
+            <div className="spinner" />
+            <span>Loading your documents…</span>
+          </div>
         ) : (
           <>
             <DocumentSection
               title="Owned by me"
               badge="owner"
               documents={owned}
-              emptyMessage="No documents yet. Create one or import a file."
+              emptyMessage="No documents yet — create one or import a file to get started."
               onOpen={(id) => navigate(`/doc/${id}`)}
               formatDate={formatDate}
             />
@@ -120,7 +152,7 @@ export default function DashboardPage() {
               title="Shared with me"
               badge="shared"
               documents={shared}
-              emptyMessage="No shared documents yet."
+              emptyMessage="When someone shares a document with you, it will appear here."
               onOpen={(id) => navigate(`/doc/${id}`)}
               formatDate={formatDate}
             />
@@ -147,25 +179,37 @@ function DocumentSection({
   formatDate: (iso: string) => string;
 }) {
   return (
-    <section className="doc-section">
+    <section className={`doc-section doc-section-${badge}`}>
       <h2>
         {title}
         <span className={`badge badge-${badge}`}>{badge}</span>
+        <span className="doc-count">{documents.length}</span>
       </h2>
       {documents.length === 0 ? (
-        <p className="empty-state">{emptyMessage}</p>
+        <div className="empty-state">
+          <div className="empty-icon">{badge === 'owner' ? '📝' : '👥'}</div>
+          <p>{emptyMessage}</p>
+        </div>
       ) : (
         <div className="doc-grid">
           {documents.map((doc) => (
-            <button key={doc.id} className="doc-card" onClick={() => onOpen(doc.id)}>
-              <div className="doc-card-icon">📄</div>
+            <button key={doc.id} className={`doc-card doc-card-${badge}`} onClick={() => onOpen(doc.id)}>
+              <div className={`doc-card-icon doc-card-icon-${badge}`}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+              </div>
               <div className="doc-card-body">
                 <h3>{doc.title}</h3>
                 <p className="doc-meta">
-                  {badge === 'shared' && <span>by {doc.owner.name} · </span>}
-                  {formatDate(doc.updatedAt)}
+                  {badge === 'shared' && <span className="doc-owner">by {doc.owner.name}</span>}
+                  <span className="doc-date">{formatDate(doc.updatedAt)}</span>
                 </p>
               </div>
+              <span className="doc-card-arrow">→</span>
             </button>
           ))}
         </div>

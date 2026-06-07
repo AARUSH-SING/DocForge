@@ -96,28 +96,44 @@ export default function EditorPage() {
     }
   };
 
-  if (loading) return <div className="loading-screen">Loading document…</div>;
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        <div className="spinner" />
+        <span>Loading document…</span>
+      </div>
+    );
+  }
   if (error && !doc) return <div className="loading-screen error-banner">{error}</div>;
   if (!doc) return null;
+
+  const saveLabel =
+    saveStatus === 'saving' ? 'Saving…' : saveStatus === 'saved' ? 'All changes saved' : 'Unsaved changes';
 
   return (
     <div className="editor-page">
       <header className="editor-header">
-        <button className="btn btn-ghost" onClick={() => navigate('/')}>
-          ← Back
+        <button className="btn btn-ghost back-btn" onClick={() => navigate('/')}>
+          ← Documents
         </button>
-        <input
-          className="title-input"
-          value={title}
-          onChange={(e) => handleTitleChange(e.target.value)}
-          placeholder="Untitled Document"
-        />
+        <div className="title-wrap">
+          <input
+            className="title-input"
+            value={title}
+            onChange={(e) => handleTitleChange(e.target.value)}
+            placeholder="Untitled Document"
+          />
+        </div>
         <div className="editor-header-actions">
-          <span className={`save-status save-${saveStatus}`}>
-            {saveStatus === 'saving' ? 'Saving…' : saveStatus === 'saved' ? 'Saved' : 'Unsaved'}
-          </span>
+          <div className={`save-indicator save-${saveStatus}`}>
+            <span className="save-dot" />
+            {saveLabel}
+          </div>
           <span className={`badge badge-${doc.access}`}>{doc.access}</span>
-          <button className="btn btn-secondary btn-sm" onClick={() => setShowShare(!showShare)}>
+          <button
+            className={`btn btn-secondary btn-sm ${showShare ? 'btn-active' : ''}`}
+            onClick={() => setShowShare(!showShare)}
+          >
             Share
           </button>
           {doc.access === 'owner' && (
@@ -132,7 +148,9 @@ export default function EditorPage() {
         <div className="editor-main">
           <EditorToolbar editor={editor} />
           <div className="editor-content-wrap">
-            <EditorContent editor={editor} className="editor-content" />
+            <div className="editor-paper">
+              <EditorContent editor={editor} className="editor-content" />
+            </div>
           </div>
         </div>
 

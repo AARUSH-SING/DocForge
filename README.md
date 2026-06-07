@@ -84,18 +84,70 @@ npm start        # serves API + static frontend on :3001
 
 ## Deployment
 
-### Render (recommended, free tier)
+> **Note:** SQLite data may reset when a free-tier service restarts. Demo accounts are re-seeded on each deploy.
+
+### Option A — Railway (easiest alternative to Render)
 
 1. Push this repo to GitHub
-2. Create a new **Web Service** on [render.com](https://render.com)
-3. Connect the repo; Render will read `render.yaml` automatically
-4. Deploy — the build step runs migrations, seeds data, and builds the client
+2. Go to [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub repo**
+3. Select your repo
+4. Open the service → **Settings** → set:
+   - **Build Command:** `npm run install:all && cd server && npx prisma generate && cd .. && npm run build`
+   - **Start Command:** `cd server && npx prisma migrate deploy && npx prisma db seed && node dist/index.js`
+5. **Variables** tab → add:
+   - `DATABASE_URL` = `file:./prod.db`
+   - `JWT_SECRET` = any long random string
+   - `NODE_ENV` = `production`
+6. **Settings** → **Networking** → **Generate Domain**
 
-Set `JWT_SECRET` in Render dashboard (or let Render auto-generate via `render.yaml`).
+You get a URL like `https://ajaia-docs-production.up.railway.app`
 
-### Manual deploy
+Railway gives ~$5 free credit/month — enough for assignment review.
 
-Any Node host that supports persistent disk for SQLite works. Set env vars from `server/.env.example`, run `npm run build`, then `npm start`.
+---
+
+### Option B — Fly.io (Docker, reliable)
+
+1. Install the CLI: https://fly.io/docs/hands-on/install-flyctl/
+2. Sign up: `fly auth signup`
+3. From the project root:
+
+```bash
+fly launch --no-deploy
+fly secrets set JWT_SECRET=your-random-secret-here
+fly deploy
+```
+
+4. Open the app: `fly open`
+
+Uses the included `Dockerfile` and `fly.toml`.
+
+---
+
+### Option C — Koyeb (free tier, no credit card on signup)
+
+1. Go to [koyeb.com](https://www.koyeb.com) → **Create App** → **GitHub**
+2. Select your repo
+3. **Builder:** Dockerfile (auto-detected)
+4. **Environment variables:**
+   - `JWT_SECRET` = random string
+   - `DATABASE_URL` = `file:./prod.db`
+5. Deploy → copy the `.koyeb.app` URL
+
+---
+
+### Option D — Render
+
+See `render.yaml`. If builds fail, try Railway or Fly.io instead — they tend to be more reliable for Node monorepos.
+
+### Manual / local production test
+
+```bash
+npm run build
+cd server && npx prisma migrate deploy && npx prisma db seed && node dist/index.js
+```
+
+Open **http://localhost:3001**
 
 ## File Upload Limits
 
