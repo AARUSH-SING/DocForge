@@ -1,0 +1,74 @@
+Walkthrough video URL (3-5 min Loom or YouTube unlisted):
+
+[PASTE YOUR VIDEO URL HERE]
+
+---
+
+WALKTHROUGH SCRIPT (~3–5 min)
+
+[INTRO — 20 sec]
+Hi, I'm walking through Ajaia Docs — a lightweight collaborative document editor I built for this assignment. The stack is React + TipTap on the frontend, Express + SQLite on the backend. Let me show the main flows end to end.
+
+---
+
+1. LOGIN AS ALICE (~20 sec)
+
+I'm starting on the login page. There are three seeded demo accounts — I'll sign in as Alice Chen using alice@ajaia.com and password password123. This lightweight auth uses JWT tokens so reviewers can test sharing without setting up OAuth.
+
+---
+
+2. OPEN "WELCOME TO AJAI DOCS" — RICH TEXT (~30 sec)
+
+On the dashboard, Alice sees two sections: "Owned by me" and "Shared with me." I'll open the welcome document she owns.
+
+In the editor, you can see the TipTap rich-text toolbar — bold, italic, underline, headings, and bullet or numbered lists. I'll select some text and apply formatting to show it works live. Content is stored as HTML in SQLite, so formatting survives a page refresh.
+
+---
+
+3. CREATE A NEW DOCUMENT — AUTO-SAVE (~40 sec)
+
+Back on the dashboard, I'll click "+ New Document." I'll rename it, then type some content and apply a heading and a bullet list.
+
+Notice the save indicator in the top right — it shows "Unsaved" while I type, then "Saving…" and "Saved" after a 1.5-second debounce. I don't need to click Save manually. If I refresh the page, the content is still there.
+
+---
+
+4. IMPORT A .MD FILE (~25 sec)
+
+On the dashboard, I'll click "Import file" and upload the included sample-import.md. The app accepts .txt and .md files up to 2 MB, converts the text to HTML paragraphs, and opens it as a new editable document. I stated supported formats clearly in the UI and README.
+
+---
+
+5. SHARE WITH CAROL (~35 sec)
+
+I'll open the document I just created and click "Share" to open the sidebar. Alice is listed as the owner. I'll select Carol Williams from the dropdown and click Share.
+
+The API enforces that only the owner can share or revoke access. Shared users get edit access — there's a clear owner vs shared badge on every document.
+
+---
+
+6. LOGIN AS CAROL — "SHARED WITH ME" (~30 sec)
+
+I'll sign out and log in as Carol — carol@ajaia.com, same password.
+
+On her dashboard, the document now appears under "Shared with me" with a blue "shared" badge and Alice listed as the owner. Carol can open it and edit the content — changes persist for both users.
+
+(Bonus: Bob already has shared access to the welcome doc from seed data, so that flow works out of the box too.)
+
+---
+
+7. WHAT I DEPRIORITIZED + HOW AI HELPED (~45 sec)
+
+Intentionally out of scope: real-time collaborative editing with live cursors, .docx import, OAuth registration, version history, and role-based permissions beyond owner vs shared editor. I prioritized depth on editing, sharing, and persistence over shallow coverage of every Google Docs feature.
+
+Key technical decisions: TipTap for reliable rich text, SQLite + Prisma for zero-config persistence, and a single Express service that serves both the API and the React build for simple deployment.
+
+On AI: I used Cursor as my primary coding assistant. It materially sped up scaffolding — the Prisma schema, API routes, TipTap toolbar, and integration tests. But I made the product calls myself. I rejected AI suggestions for Redux and separate Vercel/Railway deploys, switched from session cookies to JWT, and scoped file upload to .txt/.md instead of .docx. I also caught and fixed an auto-save race condition where saves fired before the editor finished loading.
+
+I verified everything with integration tests for the sharing flow, manual cross-account testing, and a full refresh check on document content.
+
+---
+
+[CLOSE — 15 sec]
+
+That's Ajaia Docs — create, edit, import, share, and persist documents with a clean reviewer-ready flow. Thanks for watching.

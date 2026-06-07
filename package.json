@@ -1,0 +1,19 @@
+{
+  "name": "ajaia-docs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lightweight collaborative document editor",
+  "scripts": {
+    "install:all": "npm install && cd server && npm install && cd ../client && npm install",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "build": "cd client && npm run build && cd ../server && npm run build",
+    "start": "cd server && npm run start",
+    "test": "cd server && npm test",
+    "db:setup": "cd server && npx prisma migrate dev --name init && npx prisma db seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: ajaia-docs
+    runtime: node
+    buildCommand: npm run install:all && cd server && npx prisma migrate deploy && npx prisma db seed && cd .. && npm run build
+    startCommand: cd server && npm run start
+    envVars:
+      - key: DATABASE_URL
+        value: file:./prod.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
